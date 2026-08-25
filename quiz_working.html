@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TechQuiz Pro — Technical Assessment Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0b0e1a;--surface:#121628;--surface2:#1a1f35;--border:#252c45;--border2:#2e3756;
+  --text:#e8ecf8;--muted:#6b7499;--accent:#4f8ef7;--accent2:#7c5cf7;
+  --green:#22d07a;--red:#f7524f;--gold:#f5a623;--white:#ffffff;
+  --glow:0 0 24px rgba(79,142,247,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+.app{max-width:920px;margin:0 auto;padding:0 16px 80px}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0 16px;margin-bottom:28px;border-bottom:1px solid var(--border)}
+.logo{font-family:'Space Mono',monospace;font-size:1.2rem;color:var(--text);letter-spacing:-.02em}
+.logo em{color:var(--accent);font-style:normal}
+.nav-right{display:flex;gap:10px;align-items:center}
+.badge{font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:4px;letter-spacing:.07em;text-transform:uppercase}
+.badge-admin{background:rgba(124,92,247,.18);color:var(--accent2);border:1px solid rgba(124,92,247,.3)}
+.badge-student{background:rgba(79,142,247,.15);color:var(--accent);border:1px solid rgba(79,142,247,.3)}
+.btn{font-family:'Outfit',sans-serif;font-weight:600;font-size:.88rem;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;transition:all .18s}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+.btn-xs{padding:5px 10px;font-size:.75rem}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#3a7af0;transform:translateY(-1px);box-shadow:0 4px 18px rgba(79,142,247,.35)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border2)}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent)}
+.btn-danger{background:rgba(247,82,79,.12);color:var(--red);border:1px solid rgba(247,82,79,.25)}
+.btn-danger:hover{background:rgba(247,82,79,.22)}
+.btn-success{background:var(--green);color:#0b0e1a;font-weight:700}
+.btn-success:hover{background:#1cbf6d;transform:translateY(-1px);box-shadow:0 4px 18px rgba(34,208,122,.35)}
+.btn-warn{background:rgba(245,166,35,.15);color:var(--gold);border:1px solid rgba(245,166,35,.3);font-weight:600}
+.btn-warn:hover{background:rgba(245,166,35,.25)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+
+/* LAYOUT */
+.page-title{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800;margin-bottom:6px}
+.page-sub{color:var(--muted);font-size:.9rem;margin-bottom:24px;line-height:1.5}
+.section-label{font-family:'Space Mono',monospace;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px}
+.input{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.92rem;outline:none;transition:border-color .18s}
+.input:focus{border-color:var(--accent)}
+.input::placeholder{color:var(--muted)}
+select.input{cursor:pointer}
+textarea.input{resize:vertical;min-height:80px}
+.input-group{margin-bottom:14px}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+.action-row{display:flex;gap:10px;flex-wrap:wrap}
+.flex-between{justify-content:space-between}
+.flex-end{justify-content:flex-end}
+
+/* LOGIN */
+.login-wrap{min-height:80vh;display:flex;align-items:center;justify-content:center}
+.login-box{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:36px;width:100%;max-width:420px;position:relative;overflow:hidden}
+.login-box::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(79,142,247,.12),transparent 70%);pointer-events:none}
+.login-title{font-size:1.5rem;font-weight:800;margin-bottom:4px}
+.login-sub{color:var(--muted);font-size:.85rem;margin-bottom:24px}
+.login-error{background:rgba(247,82,79,.1);border:1px solid rgba(247,82,79,.3);border-radius:7px;padding:10px 14px;font-size:.83rem;color:var(--red);margin-bottom:14px}
+
+/* MODE TABS */
+.mode-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border2);border-radius:10px;overflow:hidden;margin-bottom:28px}
+.mode-tab{padding:16px;text-align:center;cursor:pointer;font-weight:600;font-size:.9rem;transition:all .18s;background:var(--surface);color:var(--muted);border:none}
+.mode-tab:first-child{border-right:1px solid var(--border2)}
+.mode-tab.active,.mode-tab:hover{background:var(--accent);color:#fff}
+
+/* SUPABASE SETUP */
+.setup-steps{counter-reset:step;display:flex;flex-direction:column;gap:16px;margin-bottom:24px}
+.setup-step{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:18px 18px 18px 56px;position:relative}
+.setup-step::before{counter-increment:step;content:counter(step);position:absolute;left:16px;top:18px;width:26px;height:26px;background:var(--accent);color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:.75rem;font-weight:700}
+.setup-step h4{font-size:.9rem;font-weight:700;margin-bottom:4px}
+.setup-step p{font-size:.82rem;color:var(--muted);line-height:1.5}
+.setup-step a{color:var(--accent);text-decoration:none}
+.setup-step a:hover{text-decoration:underline}
+.sql-block{background:#0d1117;border:1px solid var(--border2);border-radius:8px;padding:14px;margin-top:10px;font-family:'Space Mono',monospace;font-size:.72rem;color:#a8b3cf;line-height:1.7;overflow-x:auto;white-space:pre}
+.cred-box{background:rgba(79,142,247,.07);border:1px solid rgba(79,142,247,.2);border-radius:8px;padding:14px;margin-bottom:14px}
+.cred-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.cred-row:not(:last-child){border-bottom:1px solid rgba(79,142,247,.1)}
+.cred-key{font-size:.8rem;color:var(--muted);font-family:'Space Mono',monospace}
+.cred-val{font-family:'Space Mono',monospace;font-size:.85rem;font-weight:700;color:var(--accent)}
+
+/* ADMIN */
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:24px}
+.admin-stat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px}
+.admin-stat-val{font-family:'Space Mono',monospace;font-size:1.5rem;font-weight:700;color:var(--accent)}
+.admin-stat-lbl{font-size:.72rem;color:var(--muted);margin-top:3px}
+.q-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.q-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px}
+.q-item-num{font-family:'Space Mono',monospace;font-size:.75rem;color:var(--muted);min-width:26px;padding-top:2px}
+.q-item-body{flex:1}
+.q-item-text{font-size:.88rem;line-height:1.4;margin-bottom:6px}
+.q-item-tags{display:flex;gap:6px;flex-wrap:wrap}
+.q-item-actions{display:flex;gap:6px;flex-shrink:0}
+.tag-btn{font-size:.72rem;padding:3px 8px;border-radius:4px;font-weight:600;cursor:default}
+.diff-easy{background:rgba(34,208,122,.12);color:var(--green);border:1px solid rgba(34,208,122,.2)}
+.diff-medium{background:rgba(245,166,35,.12);color:var(--gold);border:1px solid rgba(245,166,35,.2)}
+.diff-hard{background:rgba(247,82,79,.12);color:var(--red);border:1px solid rgba(247,82,79,.2)}
+.q-item-edit{background:rgba(79,142,247,.1);color:var(--accent);border:1px solid rgba(79,142,247,.2);font-size:.73rem;padding:4px 9px;border-radius:5px;cursor:pointer;font-weight:600;transition:all .15s}
+.q-item-edit:hover{background:rgba(79,142,247,.2)}
+.q-item-del{background:rgba(247,82,79,.08);color:var(--red);border:1px solid rgba(247,82,79,.2);font-size:.73rem;padding:4px 9px;border-radius:5px;cursor:pointer;font-weight:600;transition:all .15s}
+.q-item-del:hover{background:rgba(247,82,79,.18)}
+
+/* ADMIN TABS */
+.admin-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:24px}
+.admin-tab{padding:10px 20px;cursor:pointer;font-weight:600;font-size:.88rem;color:var(--muted);border-bottom:2px solid transparent;transition:all .18s;background:none;border-top:none;border-left:none;border-right:none}
+.admin-tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.admin-tab:hover:not(.active){color:var(--text)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:28px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;animation:slideUp .22s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-size:1.05rem;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.options-builder{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.option-row{display:flex;align-items:center;gap:10px}
+.option-radio{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex-shrink:0}
+.opt-input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:.88rem;outline:none;transition:border-color .18s}
+.opt-input:focus{border-color:var(--accent)}
+.opt-lbl-badge{font-family:'Space Mono',monospace;font-size:.73rem;font-weight:700;color:var(--muted);width:20px;text-align:center;flex-shrink:0}
+
+/* PAPERS */
+.papers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:24px}
+.paper-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.paper-card:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+.paper-card.selected{box-shadow:var(--glow)}
+.paper-icon{font-size:2rem;margin-bottom:10px;display:block}
+.paper-name{font-weight:700;font-size:.92rem;margin-bottom:3px}
+.paper-meta{font-size:.74rem;color:var(--muted)}
+.paper-count{position:absolute;top:10px;right:10px;font-size:.68rem;font-weight:700;padding:3px 7px;border-radius:12px}
+.paper-java{border-color:rgba(247,82,79,.35)!important}.paper-java.selected{background:rgba(247,82,79,.08)!important;border-color:var(--red)!important}
+.paper-ds{border-color:rgba(124,92,247,.35)!important}.paper-ds.selected{background:rgba(124,92,247,.08)!important;border-color:var(--accent2)!important}
+.paper-dbms{border-color:rgba(34,208,122,.35)!important}.paper-dbms.selected{background:rgba(34,208,122,.08)!important;border-color:var(--green)!important}
+.paper-os{border-color:rgba(245,166,35,.35)!important}.paper-os.selected{background:rgba(245,166,35,.08)!important;border-color:var(--gold)!important}
+.paper-cn{border-color:rgba(79,142,247,.35)!important}.paper-cn.selected{background:rgba(79,142,247,.08)!important;border-color:var(--accent)!important}
+
+/* QUIZ */
+.quiz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.quiz-paper-label{font-size:.78rem;font-weight:600;padding:5px 12px;border-radius:6px;background:rgba(79,142,247,.12);color:var(--accent);border:1px solid rgba(79,142,247,.2)}
+.q-counter{font-family:'Space Mono',monospace;font-size:.78rem;color:var(--muted)}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:4px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .4s ease}
+.progress-labels{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:20px}
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px;margin-bottom:18px;position:relative;overflow:hidden}
+.question-card::after{content:attr(data-num);position:absolute;bottom:-12px;right:14px;font-family:'Space Mono',monospace;font-size:5rem;font-weight:700;color:rgba(255,255,255,.025);line-height:1;pointer-events:none}
+.question-diff{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.question-text{font-size:clamp(.98rem,2.5vw,1.15rem);font-weight:600;line-height:1.55;color:var(--text)}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+@media(max-width:520px){.options-grid{grid-template-columns:1fr}}
+.option-btn{background:var(--surface);border:1.5px solid var(--border2);border-radius:10px;padding:13px 15px;text-align:left;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.88rem;font-weight:500;color:var(--text);transition:all .18s;display:flex;align-items:center;gap:11px;line-height:1.4}
+.option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(79,142,247,.07);transform:translateY(-1px)}
+.option-btn:disabled{cursor:default}
+.opt-lbl{font-family:'Space Mono',monospace;font-size:.7rem;font-weight:700;width:24px;height:24px;border-radius:5px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.option-btn.correct-answer{background:var(--surface);border-color:var(--border2)!important;color:var(--text)}
+.option-btn.correct-answer .opt-lbl{color:var(--muted);border-color:var(--muted)}
+.option-btn.selected-correct{background:rgba(79,142,247,.1);border-color:var(--accent)!important;color:var(--text)}
+.option-btn.selected-correct .opt-lbl{color:var(--accent);border-color:var(--accent)}
+.option-btn.selected-wrong{background:rgba(79,142,247,.1);border-color:var(--accent)!important;color:var(--text)}
+.option-btn.selected-wrong .opt-lbl{color:var(--accent);border-color:var(--accent)}
+.save-row{display:flex;justify-content:flex-end;gap:10px}
+
+/* LEADERBOARD */
+.lb-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.lb-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.lb-head-title{font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px}
+.lb-row{display:grid;grid-template-columns:36px 1fr auto auto;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid rgba(37,44,69,.6)}
+.lb-row:last-child{border-bottom:none}
+.lb-row.me{background:rgba(79,142,247,.07)}
+.lb-rank{font-family:'Space Mono',monospace;font-weight:700;font-size:.85rem;color:var(--muted);text-align:center}
+.lb-rank.gold{color:var(--gold)}
+.lb-rank.silver{color:#a8b3cf}
+.lb-rank.bronze{color:#cd7f32}
+.lb-name{font-size:.88rem;font-weight:500}
+.lb-paper{font-size:.7rem;color:var(--muted)}
+.lb-score{font-family:'Space Mono',monospace;font-weight:700;font-size:.88rem;color:var(--accent)}
+.lb-pct{font-size:.72rem;color:var(--muted)}
+.lb-empty{padding:32px;text-align:center;color:var(--muted);font-size:.85rem}
+.lb-filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.lb-filter-btn{padding:6px 14px;border-radius:20px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);transition:all .18s}
+.lb-filter-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* RESULTS */
+.results-hero{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:32px;text-align:center;margin-bottom:18px;position:relative;overflow:hidden}
+.results-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(79,142,247,.1),transparent 65%);pointer-events:none}
+.score-big{font-family:'Space Mono',monospace;font-size:clamp(3.2rem,12vw,5.5rem);font-weight:700;line-height:1}
+.score-big .num{color:var(--accent)}
+.score-pct{font-size:.95rem;color:var(--muted);margin-top:6px}
+.score-msg{font-size:1.2rem;font-weight:700;margin-top:10px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+.stat-val{font-family:'Space Mono',monospace;font-size:1.4rem;font-weight:700;margin-bottom:3px}
+.stat-lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.review-list{display:flex;flex-direction:column;gap:9px;margin-bottom:18px}
+.review-item{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--border);border-radius:10px;padding:14px}
+.review-item.r-correct{border-left-color:var(--green)}
+.review-item.r-wrong{border-left-color:var(--red)}
+.review-q{font-size:.86rem;font-weight:600;margin-bottom:5px}
+.review-ans{font-size:.78rem;color:var(--muted)}.review-ans span{font-weight:600}
+.correct-txt{color:var(--green)}.wrong-txt{color:var(--red)}
+
+/* SUPABASE STATUS */
+.sb-status{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:600}
+.sb-dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.sb-dot.connected{background:var(--green);box-shadow:0 0 8px rgba(34,208,122,.5)}
+.sb-dot.error{background:var(--red)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:20px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:11px 16px;font-size:.85rem;font-weight:600;z-index:999;transition:all .3s;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:320px}
+.toast.green{border-left:3px solid var(--green);color:var(--green)}
+.toast.red{border-left:3px solid var(--red);color:var(--red)}
+.toast.blue{border-left:3px solid var(--accent);color:var(--accent)}
+.toast.out{opacity:0;transform:translateY(10px)}
+
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-icon{font-size:2.2rem;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- NAV -->
+<div class="nav">
+  <div class="logo">Tech<em>Quiz</em>.pro</div>
+  <div class="nav-right">
+    <span class="badge hidden" id="modeBadge"></span>
+    <button class="btn btn-ghost btn-sm hidden" id="credBtn" onclick="openCredModal()" title="Change admin credentials">🔑 Credentials</button>
+    <button class="btn btn-ghost btn-sm hidden" id="backBtn" onclick="goHome()">← Home</button>
+    <button class="btn btn-ghost btn-sm hidden" id="logoutBtn" onclick="adminLogout()">Logout</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: HOME ══ -->
+<div id="screen-home">
+  <div class="page-title">Technical Assessment<br/>Platform</div>
+  <div class="page-sub">Choose your role to continue. Admins can manage questions; students take quizzes.</div>
+  <div class="mode-tabs">
+    <button class="mode-tab" onclick="showScreen('login')">🛠 Admin Login<br/><span style="font-size:.73rem;font-weight:400;opacity:.7">Manage question papers</span></button>
+    <button class="mode-tab" onclick="enterStudent()">🎓 Take a Quiz<br/><span style="font-size:.73rem;font-weight:400;opacity:.7">Test your knowledge</span></button>
+  </div>
+
+  <!-- Dashboard stats cards -->
+  <div id="homeDashboard">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:20px" id="homeDashStats"></div>
+
+    <!-- Papers preview -->
+    <div class="card" style="border-color:rgba(79,142,247,.18);margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-weight:700;font-size:.95rem">📚 Available Question Papers</div>
+        <span style="font-size:.75rem;color:var(--muted)" id="homeQTotal"></span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px" id="homePaperChips"></div>
+    </div>
+
+    <!-- Cloud sync row -->
+    <div class="card" style="border-color:rgba(79,142,247,.15);padding:16px 20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="sb-dot" id="sbDot2"></div>
+          <div>
+            <div style="font-size:.88rem;font-weight:600" id="sbLabel2">Cloud sync not configured</div>
+            <div style="font-size:.74rem;color:var(--muted)">Connect Supabase to save scores across devices</div>
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="openSbModal()">⚙ Configure Supabase</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: ADMIN LOGIN ══ -->
+<div id="screen-login" class="hidden">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-title">Admin Login</div>
+      <div class="login-sub">Enter your administrator credentials to continue.</div>
+      <div class="login-error hidden" id="loginError">Invalid username or password.</div>
+      <div class="input-group">
+        <div class="section-label">Username</div>
+        <input class="input" id="loginUser" placeholder="admin" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <div class="input-group">
+        <div class="section-label">Password</div>
+        <input class="input" id="loginPass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;padding:13px" onclick="doLogin()">Sign In →</button>
+      <div style="text-align:center;margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="goHome()">← Back to Home</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: ADMIN ══ -->
+<div id="screen-admin" class="hidden">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+    <div class="page-title" style="margin-bottom:0">Admin Dashboard</div>
+  </div>
+  <div class="page-sub">Manage technical question papers and monitor leaderboard.</div>
+  <div class="admin-stats" id="adminStats"></div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="switchAdminTab('questions',this)">📋 Questions</button>
+    <button class="admin-tab" onclick="switchAdminTab('leaderboard',this)">🏆 Leaderboard</button>
+    <button class="admin-tab" onclick="switchAdminTab('papers',this)">📁 Manage Papers</button>
+  </div>
+
+  <!-- Questions tab -->
+  <div id="adminTab-questions">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <select class="input" id="filterPaper" style="width:170px" onchange="renderAdminList()">
+          <option value="">All Papers</option>
+        </select>
+        <select class="input" id="filterDiff" style="width:150px" onchange="renderAdminList()">
+          <option value="">All Difficulties</option>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add Question</button>
+    </div>
+    <div id="adminQList" class="q-list"></div>
+  </div>
+
+  <!-- Leaderboard tab -->
+  <div id="adminTab-leaderboard" class="hidden">
+    <div class="lb-filters" id="lbAdminFilters"></div>
+    <div id="adminLeaderboard"></div>
+  </div>
+
+  <!-- Manage Papers tab -->
+  <div id="adminTab-papers" class="hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-weight:700;font-size:1rem;margin-bottom:3px">Question Papers</div>
+        <div style="font-size:.8rem;color:var(--muted)">Add custom subjects. Students can select them during the quiz.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openPaperModal()">+ New Paper</button>
+    </div>
+    <div id="papersList"></div>
+  </div>
+</div>
+
+<!-- ══ SCREEN: STUDENT ══ -->
+<div id="screen-student" class="hidden">
+  <div class="page-title">Select a Paper</div>
+  <div class="page-sub">Choose a technical topic and enter your name to begin.</div>
+  <div class="input-group">
+    <div class="section-label">Your Name</div>
+    <input class="input" id="playerName" placeholder="Enter your name…" maxlength="30" oninput="updateStartBtn()"/>
+  </div>
+  <div class="section-label">Technical Papers</div>
+  <div class="papers-grid" id="papersGrid"></div>
+  <button class="btn btn-success" id="startBtn" disabled onclick="startQuiz()" style="width:100%;padding:14px;font-size:.98rem">Start Assessment →</button>
+  <div class="divider"></div>
+  <div class="section-label">Leaderboard</div>
+  <div class="lb-filters" id="lbStudentFilters"></div>
+  <div id="studentLeaderboard"></div>
+</div>
+
+<!-- ══ SCREEN: QUIZ ══ -->
+<div id="screen-quiz" class="hidden">
+  <div class="quiz-top">
+    <span class="quiz-paper-label" id="quizPaperLabel"></span>
+    <span class="q-counter" id="qCounter">1 / 10</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-labels">
+    <span id="progressLabel">Question 1</span>
+    <span id="timerLabel" style="color:var(--accent);font-weight:600">30s</span>
+  </div>
+  <div class="question-card" id="questionCard" data-num="01">
+    <div class="question-diff" id="qDiff"></div>
+    <div class="question-text" id="qText"></div>
+  </div>
+  <div class="options-grid" id="optionsGrid"></div>
+  <div class="save-row">
+    <button class="btn btn-success hidden" id="saveNextBtn" onclick="saveAndNext()">Save &amp; Next →</button>
+    <button class="btn btn-primary hidden" id="submitBtn" onclick="submitQuiz()">Submit Quiz ✓</button>
+  </div>
+</div>
+
+<!-- ══ SCREEN: RESULTS ══ -->
+<div id="screen-results" class="hidden">
+  <div class="results-hero">
+    <div class="score-big"><span class="num" id="scoreBig">0</span>/<span id="totalBig">0</span></div>
+    <div class="score-pct" id="scorePct"></div>
+    <div class="score-msg" id="scoreMsg"></div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-val" style="color:var(--green)" id="statCorrect">0</div><div class="stat-lbl">Correct</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--red)" id="statWrong">0</div><div class="stat-lbl">Wrong</div></div>
+    <div class="stat-box"><div class="stat-val" id="statTime">0s</div><div class="stat-lbl">Time</div></div>
+  </div>
+  <div class="section-label">Answer Review</div>
+  <div id="reviewList" class="review-list"></div>
+  <div class="section-label">Leaderboard</div>
+  <div id="resultsLeaderboard"></div>
+  <div class="action-row" style="margin-top:16px">
+    <button class="btn btn-ghost" onclick="enterStudent()" style="flex:1">Change Paper</button>
+    <button class="btn btn-primary" onclick="replayQuiz()" style="flex:1">Try Again →</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<!-- ══ MODAL: Add/Edit Question ══ -->
+<div class="overlay hidden" id="questionModal">
+<div class="modal">
+  <div class="modal-title"><span id="mIcon">✦</span><span id="mTitle">Add Question</span></div>
+  <div class="input-group">
+    <div class="section-label">Question Paper</div>
+    <select class="input" id="mPaper"></select>
+  </div>
+  <div class="input-group">
+    <div class="section-label">Question Text</div>
+    <textarea class="input" id="mQuestion" placeholder="Enter the question…" rows="3"></textarea>
+  </div>
+  <div class="section-label">Options &nbsp;<span style="color:var(--green);font-size:.78rem;font-weight:400">(select radio = correct answer)</span></div>
+  <div class="options-builder" id="optionsBuilder"></div>
+  <div class="input-row">
+    <div><div class="section-label">Difficulty</div>
+      <select class="input" id="mDiff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+    <div><div class="section-label">Time Limit</div>
+      <select class="input" id="mTime"><option value="20">20 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></div>
+  </div>
+  <input type="hidden" id="mEditId"/>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveQuestion()">Save Question</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL: Supabase Config ══ -->
+<div class="overlay hidden" id="sbModal">
+<div class="modal">
+  <div class="modal-title">🔌 Supabase Configuration</div>
+  <div style="font-size:.82rem;color:var(--muted);margin-bottom:16px;line-height:1.6">Connect to Supabase to save quiz scores to the cloud. Your Project URL and anon key are found in <strong>Supabase → Settings → API</strong>.</div>
+  <div class="input-group">
+    <div class="section-label">Project URL</div>
+    <input class="input" id="sbUrl" placeholder="https://xxxxxxxxxxxx.supabase.co"/>
+  </div>
+  <div class="input-group">
+    <div class="section-label">Anon / Public Key</div>
+    <input class="input" id="sbKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…"/>
+  </div>
+  <div class="login-error hidden" id="sbError"></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeSbModal()">Cancel</button>
+    <button class="btn btn-danger btn-sm" onclick="disconnectSb()">Disconnect</button>
+    <button class="btn btn-primary" onclick="connectSb()">Connect</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL: Add/Edit Paper ══ -->
+<div class="overlay hidden" id="paperModal">
+<div class="modal">
+  <div class="modal-title"><span id="pmIcon">📁</span>&nbsp;<span id="pmTitle">Add New Paper</span></div>
+  <div class="input-group">
+    <div class="section-label">Subject Name</div>
+    <input class="input" id="pmName" placeholder="e.g. Python, Machine Learning, React…" maxlength="40"/>
+  </div>
+  <div class="input-row">
+    <div>
+      <div class="section-label">Icon (emoji)</div>
+      <input class="input" id="pmIcon2" placeholder="🐍" maxlength="4" style="font-size:1.3rem;text-align:center"/>
+    </div>
+    <div>
+      <div class="section-label">Color Theme</div>
+      <select class="input" id="pmColor">
+        <option value="var(--accent)">🔵 Blue</option>
+        <option value="var(--red)">🔴 Red</option>
+        <option value="var(--green)">🟢 Green</option>
+        <option value="var(--gold)">🟡 Yellow</option>
+        <option value="var(--accent2)">🟣 Purple</option>
+        <option value="#e879f9">🩷 Pink</option>
+        <option value="#f97316">🟠 Orange</option>
+        <option value="#06b6d4">🩵 Cyan</option>
+      </select>
+    </div>
+  </div>
+  <div class="input-group">
+    <div class="section-label">Description <span style="font-weight:400;color:var(--muted)">(short, shown on paper card)</span></div>
+    <input class="input" id="pmDesc" placeholder="e.g. Basics · OOP · Libraries · Projects" maxlength="60"/>
+  </div>
+  <input type="hidden" id="pmEditId"/>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closePaperModal()">Cancel</button>
+    <button class="btn btn-primary" onclick="savePaper()">Save Paper</button>
+  </div>
+</div>
+</div>
+
+<!-- ══ MODAL: Change Admin Credentials ══ -->
+<div class="overlay hidden" id="credModal">
+<div class="modal" style="max-width:420px">
+  <div class="modal-title">🔑 Admin Credentials</div>
+  <div style="font-size:.82rem;color:var(--muted);margin-bottom:18px;line-height:1.6">Update your admin username and password. These are stored locally in your browser.</div>
+  <div id="credError" class="login-error hidden"></div>
+  <div id="credSuccess" style="background:rgba(34,208,122,.1);border:1px solid rgba(34,208,122,.3);border-radius:7px;padding:10px 14px;font-size:.83rem;color:var(--green);margin-bottom:14px" class="hidden"></div>
+  <div class="input-group">
+    <div class="section-label">New Username</div>
+    <input class="input" id="credUser" placeholder="Enter new username"/>
+  </div>
+  <div class="input-group">
+    <div class="section-label">New Password</div>
+    <input class="input" id="credPass" type="password" placeholder="Enter new password (min 6 chars)"/>
+  </div>
+  <div class="input-group">
+    <div class="section-label">Confirm Password</div>
+    <input class="input" id="credPass2" type="password" placeholder="Re-enter password"/>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+    <button class="btn btn-ghost btn-sm" onclick="generateCredentials()">⚡ Auto-Generate</button>
+  </div>
+  <!-- Current credentials display (only visible after saving) -->
+  <div id="credDisplay" class="cred-box hidden" style="margin-bottom:16px">
+    <div class="cred-row"><span class="cred-key">Username</span><span class="cred-val" id="credDisplayUser">—</span></div>
+    <div class="cred-row"><span class="cred-key">Password</span><span class="cred-val" id="credDisplayPass">—</span></div>
+    <div style="font-size:.72rem;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px solid rgba(79,142,247,.1)">⚠ Save these credentials — they won't be shown again.</div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="closeCredModal()">Close</button>
+    <button class="btn btn-primary" onclick="saveCredentials()">Save Credentials</button>
+  </div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// ══════════════════════════════════════════════
+// CONSTANTS & DATA
+// ══════════════════════════════════════════════
+let ADMIN_USER = localStorage.getItem('tq_admin_user') || 'admin';
+let ADMIN_PASS = localStorage.getItem('tq_admin_pass') || 'admin@123';
+const LETTERS = ['A','B','C','D'];
+let PAPERS = [
+  {id:'java', name:'Java Programming',  icon:'☕', cls:'paper-java', desc:'OOP · Collections · Threads · JVM',      color:'var(--red)'},
+  {id:'ds',   name:'Data Structures',   icon:'🌲', cls:'paper-ds',   desc:'Arrays · Trees · Graphs · Sorting',      color:'var(--accent2)'},
+  {id:'dbms', name:'DBMS',              icon:'🗄', cls:'paper-dbms', desc:'SQL · Normalization · Transactions',     color:'var(--green)'},
+  {id:'os',   name:'Operating Systems', icon:'⚙️', cls:'paper-os',   desc:'Processes · Memory · Scheduling',       color:'var(--gold)'},
+  {id:'cn',   name:'Computer Networks', icon:'🌐', cls:'paper-cn',   desc:'TCP/IP · DNS · Routing · Protocols',    color:'var(--accent)'},
+];
+const DIFF_CLS = {easy:'diff-easy', medium:'diff-medium', hard:'diff-hard'};
+
+let questions = [
+  {id:1,paper:'java',question:'Which keyword prevents inheritance in Java?',options:['abstract','static','final','sealed'],correct:2,difficulty:'easy',time:20},
+  {id:2,paper:'java',question:'Output of: System.out.println(10 + 20 + "Java");',options:['"30Java"','30Java','1020Java','"1020Java"'],correct:1,difficulty:'medium',time:30},
+  {id:3,paper:'java',question:'Which collection class is thread-safe (synchronized)?',options:['ArrayList','HashMap','Hashtable','LinkedList'],correct:2,difficulty:'medium',time:30},
+  {id:4,paper:'java',question:'Default value of a boolean field in Java?',options:['true','false','null','0'],correct:1,difficulty:'easy',time:20},
+  {id:5,paper:'java',question:'Which interface enables for-each loop on a class?',options:['Iterable','Iterator','Comparable','Serializable'],correct:0,difficulty:'hard',time:45},
+  {id:6,paper:'java',question:'What is the size of int in Java?',options:['2 bytes','4 bytes','8 bytes','Platform dependent'],correct:1,difficulty:'easy',time:20},
+  {id:7,paper:'ds',question:'Time complexity of binary search on a sorted array?',options:['O(n)','O(n²)','O(log n)','O(1)'],correct:2,difficulty:'easy',time:20},
+  {id:8,paper:'ds',question:'Which data structure uses LIFO order?',options:['Queue','Stack','Deque','Heap'],correct:1,difficulty:'easy',time:20},
+  {id:9,paper:'ds',question:'In a min-heap, what is at the root?',options:['Maximum element','Median','Minimum element','Last inserted'],correct:2,difficulty:'medium',time:30},
+  {id:10,paper:'ds',question:'Worst-case time complexity of QuickSort?',options:['O(n log n)','O(n)','O(n²)','O(log n)'],correct:2,difficulty:'hard',time:45},
+  {id:11,paper:'ds',question:'BST inorder traversal produces?',options:['Reverse sorted','Random sequence','Sorted sequence','Level-order'],correct:2,difficulty:'medium',time:30},
+  {id:12,paper:'ds',question:'Which data structure is used for BFS traversal?',options:['Stack','Queue','Heap','Graph'],correct:1,difficulty:'medium',time:30},
+  {id:13,paper:'dbms',question:'Which SQL clause filters groups?',options:['WHERE','HAVING','GROUP BY','ORDER BY'],correct:1,difficulty:'medium',time:30},
+  {id:14,paper:'dbms',question:'ACID stands for?',options:['Atomicity, Consistency, Isolation, Durability','Aggregation, Caching, Integrity, Distribution','Atomicity, Concurrency, Indexing, Durability','Abstraction, Consistency, Isolation, Design'],correct:0,difficulty:'easy',time:30},
+  {id:15,paper:'dbms',question:'Which normal form eliminates transitive dependencies?',options:['1NF','2NF','3NF','BCNF'],correct:2,difficulty:'hard',time:45},
+  {id:16,paper:'dbms',question:'A foreign key references the ___ of another table.',options:['Foreign key','Primary key','Unique key','Index'],correct:1,difficulty:'easy',time:20},
+  {id:17,paper:'os',question:'Which scheduling algorithm has the convoy effect?',options:['Round Robin','FCFS','SJF','Priority Scheduling'],correct:1,difficulty:'medium',time:30},
+  {id:18,paper:'os',question:'Thrashing in OS refers to?',options:['CPU overheating','Excessive page faults reducing CPU utilization','Disk fragmentation','Cache overflow'],correct:1,difficulty:'hard',time:45},
+  {id:19,paper:'os',question:'Which is NOT a necessary condition for deadlock?',options:['Mutual Exclusion','Preemption','Hold and Wait','Circular Wait'],correct:1,difficulty:'medium',time:30},
+  {id:20,paper:'os',question:'Virtual memory allows a process to use memory larger than?',options:['Cache size','RAM size','HDD size','Page size'],correct:1,difficulty:'medium',time:30},
+  {id:21,paper:'cn',question:'Which protocol resolves IP to MAC addresses?',options:['DNS','DHCP','ARP','ICMP'],correct:2,difficulty:'easy',time:20},
+  {id:22,paper:'cn',question:'OSI layer responsible for routing?',options:['Data Link','Transport','Network','Session'],correct:2,difficulty:'easy',time:20},
+  {id:23,paper:'cn',question:'TTL field in an IP packet prevents?',options:['Data corruption','Infinite routing loops','Packet fragmentation','Connection timeout'],correct:1,difficulty:'medium',time:30},
+  {id:24,paper:'cn',question:'Which TCP flag initiates a connection?',options:['ACK','RST','SYN','FIN'],correct:2,difficulty:'medium',time:30},
+  {id:25,paper:'cn',question:'HTTP runs on which default port?',options:['21','22','80','443'],correct:2,difficulty:'easy',time:20},
+];
+let nextId = 26;
+
+let state = {
+  adminLoggedIn: false,
+  selectedPaper: null,
+  questions: [],
+  qIndex: 0,
+  answers: [],
+  saved: [],
+  totalTime: 0,
+  timeLeft: 30,
+  timerInterval: null,
+  currentScreen: 'home',
+  lastPaper: null,
+};
+
+// Supabase
+let sb = null;
+let sbConnected = false;
+
+// In-memory leaderboard (fallback when no Supabase)
+let localLeaderboard = [];
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(name) {
+  ['home','login','admin','student','quiz','results'].forEach(s => {
+    document.getElementById('screen-'+s).classList.toggle('hidden', s !== name);
+  });
+  state.currentScreen = name;
+  document.getElementById('backBtn').classList.toggle('hidden', name === 'home' || name === 'quiz');
+  document.getElementById('logoutBtn').classList.toggle('hidden', name !== 'admin');
+  document.getElementById('credBtn').classList.toggle('hidden', name !== 'admin');
+}
+
+function goHome() {
+  clearInterval(state.timerInterval);
+  showScreen('home');
+  document.getElementById('modeBadge').classList.add('hidden');
+}
+
+function enterStudent() {
+  document.getElementById('modeBadge').textContent = 'Student';
+  document.getElementById('modeBadge').className = 'badge badge-student';
+  document.getElementById('modeBadge').classList.remove('hidden');
+  state.selectedPaper = null;
+  renderPapersGrid();
+  renderLeaderboard('student', 'all');
+  showScreen('student');
+}
+
+// ══════════════════════════════════════════════
+// ADMIN AUTH
+// ══════════════════════════════════════════════
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    state.adminLoggedIn = true;
+    document.getElementById('loginError').classList.add('hidden');
+    document.getElementById('modeBadge').textContent = 'Admin';
+    document.getElementById('modeBadge').className = 'badge badge-admin';
+    document.getElementById('modeBadge').classList.remove('hidden');
+    renderAdminStats();
+    renderAdminList();
+    renderFilterOptions();
+    renderLeaderboard('admin', 'all');
+    showScreen('admin');
+  } else {
+    document.getElementById('loginError').classList.remove('hidden');
+  }
+}
+
+function adminLogout() {
+  state.adminLoggedIn = false;
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  goHome();
+  showToast('Logged out.', 'blue');
+}
+
+// ══════════════════════════════════════════════
+// SUPABASE
+// ══════════════════════════════════════════════
+function openSbModal() {
+  const url = localStorage.getItem('tq_sb_url') || '';
+  const key = localStorage.getItem('tq_sb_key') || '';
+  document.getElementById('sbUrl').value = url;
+  document.getElementById('sbKey').value = key;
+  document.getElementById('sbError').classList.add('hidden');
+  document.getElementById('sbModal').classList.remove('hidden');
+}
+function closeSbModal() { document.getElementById('sbModal').classList.add('hidden'); }
+
+async function connectSb() {
+  const url = document.getElementById('sbUrl').value.trim();
+  const key = document.getElementById('sbKey').value.trim();
+  if (!url || !key) { showSbError('Please enter both URL and Anon Key.'); return; }
+  try {
+    sb = supabase.createClient(url, key);
+    // Test connection
+    const { error } = await sb.from('scores').select('id').limit(1);
+    if (error) throw error;
+    sbConnected = true;
+    localStorage.setItem('tq_sb_url', url);
+    localStorage.setItem('tq_sb_key', key);
+    updateSbStatus(true);
+    closeSbModal();
+    showToast('Supabase connected!', 'green');
+    updateSbConfigDisplay(url);
+  } catch(e) {
+    showSbError('Connection failed: ' + (e.message || 'Check your credentials and make sure the scores table exists.'));
+  }
+}
+
+function disconnectSb() {
+  sb = null; sbConnected = false;
+  localStorage.removeItem('tq_sb_url');
+  localStorage.removeItem('tq_sb_key');
+  updateSbStatus(false);
+  closeSbModal();
+  showToast('Supabase disconnected.', 'red');
+}
+
+function showSbError(msg) {
+  const el = document.getElementById('sbError');
+  el.textContent = '⚠ ' + msg;
+  el.classList.remove('hidden');
+}
+
+function updateSbStatus(connected) {
+  const dot = document.getElementById('sbDot2');
+  const lbl = document.getElementById('sbLabel2');
+  if (dot) dot.className = 'sb-dot ' + (connected ? 'connected' : 'error');
+  if (lbl) lbl.textContent = connected ? 'Supabase connected — scores sync to cloud' : 'Cloud sync not configured';
+}
+
+
+
+// Auto-reconnect on load
+(function tryAutoConnect() {
+  renderHomeDashboard();
+  const url = localStorage.getItem('tq_sb_url');
+  const key = localStorage.getItem('tq_sb_key');
+  if (url && key) {
+    sb = supabase.createClient(url, key);
+    sb.from('scores').select('id').limit(1).then(({ error }) => {
+      if (!error) {
+        sbConnected = true;
+        updateSbStatus(true);
+      }
+    });
+  }
+})();
+
+// ══════════════════════════════════════════════
+// ADMIN TABS
+// ══════════════════════════════════════════════
+function switchAdminTab(tab, el) {
+  ['questions','leaderboard','papers'].forEach(t => {
+    document.getElementById('adminTab-'+t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (tab === 'leaderboard') renderLeaderboard('admin', 'all');
+  if (tab === 'papers') renderPapersList();
+}
+
+// ══════════════════════════════════════════════
+// ADMIN STATS & LIST
+// ══════════════════════════════════════════════
+function renderAdminStats() {
+  const el = document.getElementById('adminStats');
+  el.innerHTML = `<div class="admin-stat"><div class="admin-stat-val">${questions.length}</div><div class="admin-stat-lbl">Total Questions</div></div>`
+    + PAPERS.map(p => {
+      const c = questions.filter(q => q.paper === p.id).length;
+      return `<div class="admin-stat"><div class="admin-stat-val" style="color:${p.color}">${c}</div><div class="admin-stat-lbl">${p.icon} ${p.name}</div></div>`;
+    }).join('');
+}
+
+function renderFilterOptions() {
+  const opts = PAPERS.map(p => `<option value="${p.id}">${p.icon} ${p.name}</option>`).join('');
+  document.getElementById('filterPaper').innerHTML = '<option value="">All Papers</option>' + opts;
+  document.getElementById('mPaper').innerHTML = '<option value="">— Select Paper —</option>' + opts;
+}
+
+function renderAdminList() {
+  const fp = document.getElementById('filterPaper').value;
+  const fd = document.getElementById('filterDiff').value;
+  const el = document.getElementById('adminQList');
+  const qs = questions.filter(q => (!fp || q.paper === fp) && (!fd || q.difficulty === fd));
+  if (!qs.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">📋</div><p>No questions found.</p></div>`; return; }
+  el.innerHTML = qs.map((q, i) => {
+    const p = PAPERS.find(x => x.id === q.paper);
+    return `<div class="q-item">
+      <div class="q-item-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="q-item-body">
+        <div class="q-item-text">${q.question}</div>
+        <div class="q-item-tags">
+          <span class="tag-btn" style="background:${p.color}18;color:${p.color};border:1px solid ${p.color}33">${p.icon} ${p.name}</span>
+          <span class="tag-btn ${DIFF_CLS[q.difficulty]}">${q.difficulty}</span>
+          <span style="font-size:.7rem;color:var(--muted)">⏱ ${q.time}s</span>
+        </div>
+      </div>
+      <div class="q-item-actions">
+        <button class="q-item-edit" onclick="openEditModal(${q.id})">Edit</button>
+        <button class="q-item-del" onclick="deleteQuestion(${q.id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════
+function buildOptionRows(vals=['','','',''], ci=0) {
+  document.getElementById('optionsBuilder').innerHTML = LETTERS.map((l,i) => `
+    <div class="option-row">
+      <span class="opt-lbl-badge">${l}</span>
+      <input class="opt-input" id="opt${i}" placeholder="Option ${l}…" value="${(vals[i]||'').replace(/"/g,'&quot;')}"/>
+      <input type="radio" class="option-radio" name="correctOpt" value="${i}" ${i===ci?'checked':''}/>
+    </div>`).join('');
+}
+
+function openAddModal() {
+  renderFilterOptions();
+  document.getElementById('mEditId').value = '';
+  document.getElementById('mTitle').textContent = 'Add Question';
+  document.getElementById('mIcon').textContent = '✦';
+  document.getElementById('mQuestion').value = '';
+  document.getElementById('mDiff').value = 'medium';
+  document.getElementById('mTime').value = '30';
+  document.getElementById('mPaper').value = '';
+  buildOptionRows();
+  document.getElementById('questionModal').classList.remove('hidden');
+}
+
+function openEditModal(id) {
+  const q = questions.find(x => x.id === id); if (!q) return;
+  renderFilterOptions();
+  document.getElementById('mEditId').value = id;
+  document.getElementById('mTitle').textContent = 'Edit Question';
+  document.getElementById('mIcon').textContent = '✎';
+  document.getElementById('mQuestion').value = q.question;
+  document.getElementById('mDiff').value = q.difficulty;
+  document.getElementById('mTime').value = q.time;
+  document.getElementById('mPaper').value = q.paper;
+  buildOptionRows(q.options, q.correct);
+  document.getElementById('questionModal').classList.remove('hidden');
+}
+
+function closeModal() { document.getElementById('questionModal').classList.add('hidden'); }
+
+function saveQuestion() {
+  const paper = document.getElementById('mPaper').value;
+  const qText = document.getElementById('mQuestion').value.trim();
+  const diff  = document.getElementById('mDiff').value;
+  const time  = parseInt(document.getElementById('mTime').value);
+  const opts  = LETTERS.map((_,i) => document.getElementById('opt'+i).value.trim());
+  const cor   = document.querySelector('input[name="correctOpt"]:checked');
+  if (!paper) { showToast('Select a question paper.','red'); return; }
+  if (!qText) { showToast('Enter the question text.','red'); return; }
+  if (opts.some(o => !o)) { showToast('Fill in all 4 options.','red'); return; }
+  if (!cor)   { showToast('Select the correct answer.','red'); return; }
+  const correct = parseInt(cor.value);
+  const editId  = document.getElementById('mEditId').value;
+  if (editId) {
+    const idx = questions.findIndex(q => q.id === parseInt(editId));
+    if (idx > -1) { questions[idx] = {...questions[idx], paper, question:qText, options:opts, correct, difficulty:diff, time}; showToast('Question updated!','blue'); }
+  } else {
+    questions.push({id:nextId++, paper, question:qText, options:opts, correct, difficulty:diff, time});
+    showToast('Question saved!','green');
+  }
+  closeModal(); renderAdminStats(); renderAdminList();
+}
+
+function deleteQuestion(id) {
+  if (!confirm('Delete this question?')) return;
+  questions = questions.filter(q => q.id !== id);
+  renderAdminStats(); renderAdminList();
+  showToast('Question deleted.','red');
+}
+
+// ══════════════════════════════════════════════
+// STUDENT — PAPERS
+// ══════════════════════════════════════════════
+function renderPapersGrid() {
+  const grid = document.getElementById('papersGrid');
+  grid.innerHTML = PAPERS.map(p => {
+    const count = questions.filter(q => q.paper === p.id).length;
+    const sel = state.selectedPaper === p.id;
+    return `<div class="paper-card ${p.cls} ${sel?'selected':''}" onclick="selectPaper('${p.id}')">
+      <span class="paper-count" style="background:${p.color}18;color:${p.color};border:1px solid ${p.color}33">${count} Qs</span>
+      <span class="paper-icon">${p.icon}</span>
+      <div class="paper-name">${p.name}</div>
+      <div class="paper-meta">${p.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectPaper(id) { state.selectedPaper = id; renderPapersGrid(); updateStartBtn(); }
+function updateStartBtn() {
+  const name = document.getElementById('playerName').value.trim();
+  document.getElementById('startBtn').disabled = !state.selectedPaper || !name;
+}
+
+// ══════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════
+function startQuiz() {
+  const pid = state.selectedPaper;
+  const qs = questions.filter(q => q.paper === pid);
+  if (!qs.length) { showToast('No questions in this paper yet!','red'); return; }
+  const shuffled = [...qs].sort(() => Math.random() - .5).slice(0, Math.min(10, qs.length));
+  state.questions = shuffled;
+  state.qIndex = 0; state.totalTime = 0;
+  state.answers = new Array(shuffled.length).fill(null);
+  state.saved   = new Array(shuffled.length).fill(false);
+  state.lastPaper = pid;
+  const paper = PAPERS.find(p => p.id === pid);
+  document.getElementById('quizPaperLabel').textContent = paper.icon + ' ' + paper.name;
+  document.getElementById('backBtn').classList.add('hidden');
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function replayQuiz() {
+  if (state.lastPaper) { state.selectedPaper = state.lastPaper; }
+  enterStudent();
+}
+
+function renderQuestion() {
+  const q = state.questions[state.qIndex];
+  const total = state.questions.length;
+  const idx = state.qIndex;
+  state.timeLeft = q.time || 30;
+  clearInterval(state.timerInterval);
+
+  document.getElementById('qCounter').textContent = `${idx+1} / ${total}`;
+  document.getElementById('progressFill').style.width = `${(idx/total)*100}%`;
+  document.getElementById('progressLabel').textContent = `Question ${idx+1} of ${total}`;
+  document.getElementById('questionCard').dataset.num = String(idx+1).padStart(2,'0');
+  document.getElementById('qDiff').innerHTML = `<span class="tag-btn ${DIFF_CLS[q.difficulty]}">${q.difficulty}</span><span style="font-size:.73rem;color:var(--muted);margin-left:6px">⏱ ${q.time}s</span>`;
+  document.getElementById('qText').textContent = q.question;
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-lbl">${LETTERS[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('saveNextBtn').classList.add('hidden');
+  document.getElementById('submitBtn').classList.add('hidden');
+
+  if (state.saved[idx]) {
+    applyAnswerStyles(); showSaveControl();
+  } else {
+    updateTimerLabel();
+    state.timerInterval = setInterval(() => {
+      if (state.saved[state.qIndex]) { clearInterval(state.timerInterval); return; }
+      state.timeLeft--; state.totalTime++;
+      updateTimerLabel();
+      if (state.timeLeft <= 0) { clearInterval(state.timerInterval); autoSave(); }
+    }, 1000);
+  }
+}
+
+function selectAnswer(idx) {
+  if (state.saved[state.qIndex]) return;
+  state.answers[state.qIndex] = idx;
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.remove('selected-correct','selected-wrong','correct-answer');
+    if (i === idx) btn.classList.add('selected-correct'); // neutral blue highlight only
+  });
+  document.getElementById('saveNextBtn').classList.remove('hidden');
+}
+
+function applyAnswerStyles() {
+  const chosen = state.answers[state.qIndex];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.disabled = true;
+    btn.classList.remove('selected-correct','selected-wrong','correct-answer');
+    if (i === chosen) btn.classList.add('selected-correct'); // neutral blue, no reveal
+  });
+}
+
+function autoSave() {
+  state.saved[state.qIndex] = true;
+  applyAnswerStyles();
+  showSaveControl();
+}
+
+function saveAndNext() {
+  clearInterval(state.timerInterval);
+  state.saved[state.qIndex] = true;
+  applyAnswerStyles();
+  const isLast = state.qIndex + 1 >= state.questions.length;
+  if (isLast) {
+    // Last question saved — show Submit
+    document.getElementById('saveNextBtn').classList.add('hidden');
+    document.getElementById('submitBtn').classList.remove('hidden');
+  } else {
+    state.qIndex++;
+    renderQuestion();
+  }
+}
+
+function showSaveControl() {
+  const isLast = state.qIndex + 1 >= state.questions.length;
+  const allSaved = state.saved.every(s => s);
+  if (isLast && allSaved) {
+    document.getElementById('saveNextBtn').classList.add('hidden');
+    document.getElementById('submitBtn').classList.remove('hidden');
+  } else {
+    document.getElementById('saveNextBtn').classList.remove('hidden');
+    document.getElementById('saveNextBtn').textContent = 'Save & Next →';
+    document.getElementById('submitBtn').classList.add('hidden');
+  }
+}
+
+function updateTimerLabel() {
+  const el = document.getElementById('timerLabel');
+  el.textContent = state.timeLeft + 's';
+  el.style.color = state.timeLeft <= 8 ? 'var(--red)' : 'var(--accent)';
+  el.style.fontWeight = state.timeLeft <= 8 ? '700' : '600';
+}
+
+// ══════════════════════════════════════════════
+// SUBMIT & RESULTS
+// ══════════════════════════════════════════════
+async function submitQuiz() {
+  clearInterval(state.timerInterval);
+  if (!state.saved[state.qIndex]) state.saved[state.qIndex] = true;
+  let correct = 0;
+  state.questions.forEach((q,i) => { if (state.answers[i] === q.correct) correct++; });
+  const total = state.questions.length;
+  const pct   = Math.round((correct / total) * 100);
+
+  document.getElementById('scoreBig').textContent  = correct;
+  document.getElementById('totalBig').textContent  = total;
+  document.getElementById('scorePct').textContent  = pct + '% correct';
+  document.getElementById('scoreMsg').textContent  = getScoreMsg(pct);
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent   = total - correct;
+  document.getElementById('statTime').textContent    = formatTime(state.totalTime);
+
+  // Review
+  document.getElementById('reviewList').innerHTML = state.questions.map((q,i) => {
+    const chosen = state.answers[i];
+    const ok = chosen === q.correct;
+    return `<div class="review-item ${ok?'r-correct':'r-wrong'}">
+      <div class="review-q">${i+1}. ${q.question}</div>
+      <div class="review-ans">
+        Your answer: <span class="${ok?'correct-txt':'wrong-txt'}">${chosen!==null?q.options[chosen]:'Not answered'}</span>
+        ${!ok?`&nbsp;·&nbsp;Correct: <span class="correct-txt">${q.options[q.correct]}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Save score
+  const playerName = document.getElementById('playerName').value.trim() || 'Anonymous';
+  const paper = PAPERS.find(p => p.id === state.lastPaper);
+  const scoreEntry = { player_name: playerName, paper_id: state.lastPaper, paper_name: paper.name, score: correct, total, percentage: pct, time_taken: state.totalTime };
+
+  if (sbConnected && sb) {
+    try { await sb.from('scores').insert(scoreEntry); } catch(e) { console.warn('Supabase insert failed:', e.message); localLeaderboard.push({...scoreEntry, created_at: new Date().toISOString()}); }
+  } else {
+    localLeaderboard.push({...scoreEntry, created_at: new Date().toISOString()});
+  }
+
+  document.getElementById('backBtn').classList.remove('hidden');
+  showScreen('results');
+  renderLeaderboard('results', state.lastPaper);
+}
+
+// ══════════════════════════════════════════════
+// LEADERBOARD
+// ══════════════════════════════════════════════
+let lbFilterState = { admin: 'all', student: 'all', results: 'all' };
+
+function renderLeaderboard(context, paperId) {
+  lbFilterState[context] = paperId;
+  const containerId = context === 'admin' ? 'adminLeaderboard' : context === 'student' ? 'studentLeaderboard' : 'resultsLeaderboard';
+  const filtersId   = context === 'admin' ? 'lbAdminFilters' : context === 'student' ? 'lbStudentFilters' : null;
+
+  if (filtersId) {
+    const fil = document.getElementById(filtersId);
+    fil.innerHTML = [
+      {id:'all', name:'All Papers', icon:'📊'},
+      ...PAPERS
+    ].map(p => `<button class="lb-filter-btn ${lbFilterState[context]===p.id?'active':''}" onclick="renderLeaderboard('${context}','${p.id}')">${p.icon||'📊'} ${p.name||p.id==='all'?'All Papers':p.name}</button>`).join('');
+  }
+
+  const container = document.getElementById(containerId);
+  if (sbConnected && sb) {
+    container.innerHTML = `<div class="lb-empty">Loading…</div>`;
+    let query = sb.from('scores').select('*').order('percentage', {ascending:false}).order('time_taken',{ascending:true}).limit(20);
+    if (paperId !== 'all') query = query.eq('paper_id', paperId);
+    query.then(({ data, error }) => {
+      if (error || !data) { renderLbLocal(container, paperId); return; }
+      buildLbHtml(container, data, paperId);
+    });
+  } else {
+    renderLbLocal(container, paperId);
+  }
+}
+
+function renderLbLocal(container, paperId) {
+  let data = [...localLeaderboard];
+  if (paperId !== 'all') data = data.filter(r => r.paper_id === paperId);
+  data.sort((a,b) => b.percentage - a.percentage || a.time_taken - b.time_taken);
+  buildLbHtml(container, data.slice(0,20), paperId);
+}
+
+function buildLbHtml(container, data, paperId) {
+  if (!data.length) { container.innerHTML = `<div class="lb-wrap"><div class="lb-empty">No scores yet. Be the first!</div></div>`; return; }
+  const rankClass = i => i===0?'gold':i===1?'silver':i===2?'bronze':'';
+  const medal = i => i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+  container.innerHTML = `
+    <div class="lb-wrap">
+      <div class="lb-head">
+        <div class="lb-head-title">🏆 Leaderboard ${paperId!=='all'?'— '+(PAPERS.find(p=>p.id===paperId)||{name:paperId}).name:''}</div>
+        <span style="font-size:.75rem;color:var(--muted)">${data.length} entries</span>
+      </div>
+      ${data.map((r,i) => `
+        <div class="lb-row">
+          <div class="lb-rank ${rankClass(i)}">${medal(i)||String(i+1).padStart(2,'0')}</div>
+          <div>
+            <div class="lb-name">${r.player_name}</div>
+            <div class="lb-paper">${PAPERS.find(p=>p.id===r.paper_id)?.icon||''} ${r.paper_name}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="lb-score">${r.score}/${r.total}</div>
+            <div class="lb-pct">${r.percentage}%</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:.72rem;color:var(--muted)">${formatTime(r.time_taken||0)}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// HOME DASHBOARD
+// ══════════════════════════════════════════════
+function renderHomeDashboard() {
+  // Stats
+  const statsEl = document.getElementById('homeDashStats');
+  if (!statsEl) return;
+  const totalQ = questions.length;
+  const totalPapers = PAPERS.length;
+  const localScores = localLeaderboard.length;
+  statsEl.innerHTML = [
+    {val: totalPapers, lbl: 'Question Papers', color: 'var(--accent)', icon: '📚'},
+    {val: totalQ,      lbl: 'Total Questions', color: 'var(--accent2)', icon: '📋'},
+    {val: localScores, lbl: 'Scores This Session', color: 'var(--green)', icon: '🏆'},
+  ].map(s => `
+    <div class="admin-stat" style="border-left:3px solid ${s.color}">
+      <div style="font-size:1.4rem;margin-bottom:4px">${s.icon}</div>
+      <div class="admin-stat-val" style="color:${s.color}">${s.val}</div>
+      <div class="admin-stat-lbl">${s.lbl}</div>
+    </div>`).join('');
+
+  // Paper chips
+  const chipsEl = document.getElementById('homePaperChips');
+  if (chipsEl) {
+    chipsEl.innerHTML = PAPERS.map(p => {
+      const c = questions.filter(q => q.paper === p.id).length;
+      return `<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:600;background:${p.color}14;color:${p.color};border:1px solid ${p.color}30">${p.icon} ${p.name} <span style="opacity:.7">${c}q</span></span>`;
+    }).join('');
+  }
+
+  // Total Q label
+  const qtEl = document.getElementById('homeQTotal');
+  if (qtEl) qtEl.textContent = totalQ + ' questions total';
+}
+
+// ══════════════════════════════════════════════
+// CREDENTIALS MODAL
+// ══════════════════════════════════════════════
+function openCredModal() {
+  document.getElementById('credUser').value = ADMIN_USER;
+  document.getElementById('credPass').value = '';
+  document.getElementById('credPass2').value = '';
+  document.getElementById('credError').classList.add('hidden');
+  document.getElementById('credSuccess').classList.add('hidden');
+  document.getElementById('credDisplay').classList.add('hidden');
+  document.getElementById('credModal').classList.remove('hidden');
+}
+
+function closeCredModal() {
+  document.getElementById('credModal').classList.add('hidden');
+}
+
+function generateCredentials() {
+  const chars = 'abcdefghijkmnpqrstuvwxyz23456789';
+  const rand = n => Array.from({length:n}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+  const newUser = 'admin_' + rand(4);
+  const newPass = rand(4) + '-' + rand(4) + '-' + rand(3);
+  document.getElementById('credUser').value = newUser;
+  document.getElementById('credPass').value = newPass;
+  document.getElementById('credPass2').value = newPass;
+  // Show preview
+  document.getElementById('credDisplayUser').textContent = newUser;
+  document.getElementById('credDisplayPass').textContent = newPass;
+  document.getElementById('credDisplay').classList.remove('hidden');
+  document.getElementById('credError').classList.add('hidden');
+}
+
+function saveCredentials() {
+  const u = document.getElementById('credUser').value.trim();
+  const p = document.getElementById('credPass').value;
+  const p2 = document.getElementById('credPass2').value;
+  const errEl = document.getElementById('credError');
+  errEl.classList.add('hidden');
+
+  if (!u) { errEl.textContent = 'Username cannot be empty.'; errEl.classList.remove('hidden'); return; }
+  if (p.length < 6) { errEl.textContent = 'Password must be at least 6 characters.'; errEl.classList.remove('hidden'); return; }
+  if (p !== p2) { errEl.textContent = 'Passwords do not match.'; errEl.classList.remove('hidden'); return; }
+
+  ADMIN_USER = u;
+  ADMIN_PASS = p;
+  localStorage.setItem('tq_admin_user', u);
+  localStorage.setItem('tq_admin_pass', p);
+
+  document.getElementById('credDisplayUser').textContent = u;
+  document.getElementById('credDisplayPass').textContent = p;
+  document.getElementById('credDisplay').classList.remove('hidden');
+  const sucEl = document.getElementById('credSuccess');
+  sucEl.textContent = '✓ Credentials updated! Note them down before closing.';
+  sucEl.classList.remove('hidden');
+  document.getElementById('credPass').value = '';
+  document.getElementById('credPass2').value = '';
+  showToast('Credentials updated!', 'green');
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function formatTime(s) { const m=Math.floor(s/60),sec=s%60; return m>0?`${m}m ${sec}s`:`${sec}s`; }
+function getScoreMsg(pct) {
+  if (pct===100) return '🏆 Perfect Score!';
+  if (pct>=80)   return '🌟 Excellent Work!';
+  if (pct>=60)   return '👍 Good Job!';
+  if (pct>=40)   return '📚 Keep Practicing';
+  return '💡 Review and Try Again';
+}
+
+// ══════════════════════════════════════════════
+// PAPER MANAGEMENT
+// ══════════════════════════════════════════════
+const PAPER_COLORS = ['var(--accent)','var(--red)','var(--green)','var(--gold)','var(--accent2)','#e879f9','#f97316','#06b6d4'];
+let customPaperNextId = 1;
+
+function getPaperCls(color) {
+  const map = {'var(--red)':'paper-java','var(--accent2)':'paper-ds','var(--green)':'paper-dbms','var(--gold)':'paper-os','var(--accent)':'paper-cn'};
+  return map[color] || 'paper-cn';
+}
+
+function openPaperModal(id) {
+  document.getElementById('pmEditId').value = '';
+  document.getElementById('pmTitle').textContent = 'Add New Paper';
+  document.getElementById('pmIcon').textContent = '📁';
+  document.getElementById('pmName').value = '';
+  document.getElementById('pmIcon2').value = '';
+  document.getElementById('pmDesc').value = '';
+  document.getElementById('pmColor').value = 'var(--accent)';
+  if (id) {
+    const p = PAPERS.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('pmEditId').value = id;
+    document.getElementById('pmTitle').textContent = 'Edit Paper';
+    document.getElementById('pmIcon').textContent = '✎';
+    document.getElementById('pmName').value = p.name;
+    document.getElementById('pmIcon2').value = p.icon;
+    document.getElementById('pmDesc').value = p.desc;
+    document.getElementById('pmColor').value = p.color;
+  }
+  document.getElementById('paperModal').classList.remove('hidden');
+}
+
+function closePaperModal() { document.getElementById('paperModal').classList.add('hidden'); }
+
+function savePaper() {
+  const name  = document.getElementById('pmName').value.trim();
+  const icon  = document.getElementById('pmIcon2').value.trim() || '📄';
+  const desc  = document.getElementById('pmDesc').value.trim();
+  const color = document.getElementById('pmColor').value;
+  const editId = document.getElementById('pmEditId').value;
+
+  if (!name) { showToast('Enter a subject name.', 'red'); return; }
+
+  if (editId) {
+    const idx = PAPERS.findIndex(p => p.id === editId);
+    if (idx > -1) {
+      PAPERS[idx] = {...PAPERS[idx], name, icon, desc, color, cls: getPaperCls(color)};
+      showToast('Paper updated!', 'blue');
+    }
+  } else {
+    const id = 'custom_' + (customPaperNextId++);
+    PAPERS.push({ id, name, icon, desc, color, cls: getPaperCls(color) });
+    showToast('Paper "' + name + '" added!', 'green');
+  }
+  closePaperModal();
+  renderPapersList();
+  renderAdminStats();
+  renderFilterOptions();
+}
+
+function deletePaper(id) {
+  const p = PAPERS.find(x => x.id === id);
+  if (!p) return;
+  const hasQs = questions.filter(q => q.paper === id).length;
+  if (hasQs > 0) {
+    if (!confirm('This paper has ' + hasQs + ' question(s). Deleting it will also remove those questions. Continue?')) return;
+    questions = questions.filter(q => q.paper !== id);
+  } else {
+    if (!confirm('Delete paper "' + p.name + '"?')) return;
+  }
+  PAPERS.splice(PAPERS.findIndex(x => x.id === id), 1);
+  renderPapersList();
+  renderAdminStats();
+  renderFilterOptions();
+  showToast('Paper deleted.', 'red');
+}
+
+function renderPapersList() {
+  const el = document.getElementById('papersList');
+  if (!PAPERS.length) { el.innerHTML = '<div class="empty"><div class="empty-icon">📄</div><p>No papers yet.</p></div>'; return; }
+  el.innerHTML = PAPERS.map(p => {
+    const qCount = questions.filter(q => q.paper === p.id).length;
+    const isDefault = !p.id.startsWith('custom_');
+    return `<div class="q-item" style="border-left:3px solid ${p.color}">
+      <div style="font-size:1.6rem;flex-shrink:0">${p.icon}</div>
+      <div class="q-item-body">
+        <div style="font-weight:700;font-size:.95rem;margin-bottom:3px">${p.name}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-bottom:5px">${p.desc || '—'}</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:.72rem;padding:3px 8px;border-radius:4px;font-weight:600;background:${p.color}18;color:${p.color};border:1px solid ${p.color}33">${qCount} question${qCount!==1?'s':''}</span>
+          ${isDefault ? '<span style="font-size:.68rem;color:var(--muted);font-style:italic">built-in</span>' : '<span style="font-size:.68rem;color:var(--accent2);font-weight:600">custom</span>'}
+        </div>
+      </div>
+      <div class="q-item-actions">
+        <button class="q-item-edit" onclick="openPaperModal('${p.id}')">Edit</button>
+        ${!isDefault ? `<button class="q-item-del" onclick="deletePaper('${p.id}')">Delete</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+let toastT;
+function showToast(msg, type='blue') {
+  const t = document.getElementById('toast');
+  const icons = {green:'✓',red:'✗',blue:'ℹ'};
+  t.textContent = (icons[type]||'') + ' ' + msg;
+  t.className = 'toast ' + type;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => { t.classList.add('out'); setTimeout(()=>t.classList.add('hidden'),300); }, 2800);
+}
+</script>
+</body>
+</html>
